@@ -1,8 +1,201 @@
-/*
+/* ═══════════════════════════════════════════════════════════════════════════
+ * VitePress Code Groups — Styles
+ *
+ * Transforms `::: code-group` callout containers into a tabbed interface.
+ * Uses Obsidian CSS variables where possible to stay compatible with
+ * community themes and both light / dark modes.
+ * ═══════════════════════════════════════════════════════════════════════════ */
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+/* ── Callout chrome removal ──────────────────────────────────────────── */
 
-If your plugin does not need CSS, delete this file.
+/* The original callout title ("code-group") and icon are hidden by the
+   plugin at runtime.  These rules strip leftover padding / margins so the
+   code-group sits flush inside the callout wrapper. */
 
-*/
+.code-group-callout {
+	/* Let the code-group fill the callout without extra gutters. */
+	padding: 0 !important;
+}
+
+.code-group-callout > .callout-title {
+	display: none !important;
+}
+
+.code-group-callout > .callout-content {
+	/* Remove the default callout-content background so the tab bar
+	   blends with the callout's own background. */
+	background: transparent !important;
+	padding: 0 !important;
+}
+
+/* ── Block wrapper ───────────────────────────────────────────────────── */
+
+.code-group-block {
+	display: flex;
+	flex-direction: column;
+	border-radius: var(--radius-m, 6px);
+	overflow: hidden;
+
+	/* Use a subtle border that adapts to the theme. */
+	border: 1px solid var(--background-modifier-border);
+}
+
+/* ── Tab bar ─────────────────────────────────────────────────────────── */
+
+.code-group-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0;
+
+	/* Slightly darker/lighter than the panel background to create
+	   visual separation.  Uses Obsidian's secondary background which
+	   themes already style for both modes. */
+	background: var(--background-secondary);
+	border-bottom: 1px solid var(--background-modifier-border);
+
+	/* Prevent tabs from collapsing. */
+	flex-shrink: 0;
+}
+
+/* ── Individual tab button ───────────────────────────────────────────── */
+
+.code-group-tab {
+	/* Reset browser defaults. */
+	appearance: none;
+	border: none;
+	outline: none;
+	cursor: pointer;
+
+	/* Layout. */
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 6px 16px;
+	min-height: 34px;
+
+	/* Typography. */
+	font-family: var(--font-interface, var(--default-font));
+	font-size: var(--font-small, 12px);
+	font-weight: 500;
+	line-height: 1.4;
+	white-space: nowrap;
+
+	/* Colors — inactive state. */
+	color: var(--text-muted);
+	background: transparent;
+	border-bottom: 2px solid transparent;
+
+	/* Smooth transitions. */
+	transition: color 0.15s ease, background 0.15s ease,
+		border-color 0.15s ease;
+
+	user-select: none;
+}
+
+/* ── Tab hover ───────────────────────────────────────────────────────── */
+
+.code-group-tab:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+/* ── Active tab ──────────────────────────────────────────────────────── */
+
+.code-group-tab.is-active {
+	color: var(--text-accent, var(--text-normal));
+	background: var(--background-primary);
+	border-bottom-color: var(--text-accent, var(--interactive-accent));
+}
+
+/* ── Panels container ────────────────────────────────────────────────── */
+
+.code-group-panels {
+	position: relative;
+
+	/* Match the primary background so code blocks look native. */
+	background: var(--background-primary);
+}
+
+/* ── Individual panel ────────────────────────────────────────────────── */
+
+.code-group-panel {
+	display: none;
+}
+
+/* Remove any margins from the contained `<pre>` so it sits flush. */
+.code-group-panel > pre,
+.code-group-panel > .HyperMD-codeblock,
+.code-group-panel > .code-block-wrap {
+	margin: 0;
+	border-radius: 0;
+	border: none;
+}
+
+/* Override Obsidian's default pre margins inside the panel. */
+.code-group-panel pre {
+	margin-top: 0;
+	margin-bottom: 0;
+	border-radius: 0;
+}
+
+/* Active panel is visible. */
+.code-group-panel.is-active {
+	display: block;
+}
+
+/* ── Preserve code-block chrome ──────────────────────────────────────── */
+
+/* Ensure Obsidian's copy button and language badge still appear
+   correctly inside a code-group panel.  These selectors target common
+   theme patterns without being too specific. */
+
+.code-group-panel pre {
+	/* Let the pre fill the panel width. */
+	width: 100%;
+}
+
+/* If a theme wraps code blocks in an extra div, keep it flush. */
+.code-group-panel .code-block-wrap {
+	margin: 0 !important;
+}
+
+.code-group-panel .copy-code-button {
+	/* The copy button should still be visible in its usual position. */
+	display: revert;
+}
+
+/* ── Keyboard focus ──────────────────────────────────────────────────── */
+
+/* Show a focus ring when navigating tabs via keyboard for a11y. */
+.code-group-tab:focus-visible {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: -2px;
+}
+
+/* ── Empty state / error tolerance ───────────────────────────────────── */
+
+/* If the container somehow has no code blocks, the original callout
+   styling is left intact.  No extra rules needed. */
+
+/* ── Responsive: many tabs ───────────────────────────────────────────── */
+
+/* .code-group-tabs already has flex-wrap: wrap set above, so many tabs
+   will automatically wrap to the next line.  No extra rules needed. */
+
+/* ── Live Preview support ────────────────────────────────────────────── */
+
+/* In Live Preview mode Obsidian uses a different DOM structure.
+   The post-processor only runs in Reading view.  These selectors
+   are placeholders for future Live Preview support. */
+
+/* Example: .cm-callout.cm-callout-code-group .cm-callout-title { ... } */
+
+/* ── Theme-specific overrides ────────────────────────────────────────── */
+
+/* Minimal theme overrides.  The reliance on Obsidian's own CSS variables
+   (--background-primary, --text-muted, --interactive-accent, etc.) means
+   most community themes work out of the box.  Add per-theme tweaks below
+   if a specific theme needs it. */
+
+/* Example: compensate for themes that add a background to every callout.
+   .theme-some-name .code-group-callout { ... } */

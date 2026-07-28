@@ -1,38 +1,20 @@
-import { App, PluginSettingTab, Setting } from 'obsidian';
-import MyPlugin from './main';
+/**
+ * Persistent settings for the VitePress Code Groups plugin.
+ *
+ * These values are saved to / loaded from Obsidian's `data.json`
+ * inside the plugin folder automatically via `Plugin.loadData()`
+ * and `Plugin.saveData()`.
+ */
 
-export interface MyPluginSettings {
-	mySetting: string;
+export interface CodeGroupSettings {
+	/**
+	 * Fallback label used when a code block inside a `::: code-group`
+	 * container has no detectable language identifier on its fence.
+	 */
+	defaultLabel: string;
 }
 
-export const DEFAULT_SETTINGS: MyPluginSettings = {
-	mySetting: 'default',
+/** Sensible defaults applied on first run or after a reset. */
+export const DEFAULT_SETTINGS: CodeGroupSettings = {
+	defaultLabel: "Code",
 };
-
-export class SampleSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
-
-	constructor(app: App, plugin: MyPlugin) {
-		super(app, plugin);
-		this.plugin = plugin;
-	}
-
-	display(): void {
-		const { containerEl } = this;
-
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName('Settings #1')
-			.setDesc("It's a secret")
-			.addText((text) =>
-				text
-					.setPlaceholder('Enter your secret')
-					.setValue(this.plugin.settings.mySetting)
-					.onChange(async (value) => {
-						this.plugin.settings.mySetting = value;
-						await this.plugin.saveSettings();
-					}),
-			);
-	}
-}
